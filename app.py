@@ -67,11 +67,6 @@ with app.app_context():
     seed_database()
 
 
-if __name__ == '__main__':
-    app.run(debug=True)
-
-    db.create_all()
-    seed_database()
 
 @login_manager.user_loader
 def load_user(user_id):
