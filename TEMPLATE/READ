@@ -1,1 +1,13 @@
 
+# 1. Allow PowerShell script activation (Windows)
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+
+# 2. Create & activate a fresh virtual environment on his PC
+python -m venv venv
+.\venv\Scripts\activate
+
+# 3. Install required libraries
+pip install flask flask-sqlalchemy flask-login
+
+# 4. Run the portal
+python app.py
