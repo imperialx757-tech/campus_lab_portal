@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% block content %}
+<!-- KPI Metric Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="card card-modern p-3 bg-white d-flex flex-row align-items-center gap-3">
+            <div class="stat-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-boxes"></i></div>
+            <div>
+                <small class="text-muted d-block">Total Stock</small>
+                <h4 class="fw-bold mb-0">{{ stats.total_items }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card card-modern p-3 bg-white d-flex flex-row align-items-center gap-3">
+            <div class="stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-check2-circle"></i></div>
+            <div>
+                <small class="text-muted d-block">Available Now</small>
+                <h4 class="fw-bold mb-0 text-success">{{ stats.available_items }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card card-modern p-3 bg-white d-flex flex-row align-items-center gap-3">
+            <div class="stat-icon bg-warning bg-opacity-15 text-warning"><i class="bi bi-hourglass-split"></i></div>
+            <div>
+                <small class="text-muted d-block">Pending</small>
+                <h4 class="fw-bold mb-0 text-warning">{{ stats.pending_requests }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card card-modern p-3 bg-white d-flex flex-row align-items-center gap-3">
+            <div class="stat-icon bg-info bg-opacity-10 text-info"><i class="bi bi-laptop"></i></div>
+            <div>
+                <small class="text-muted d-block">Active Loans</small>
+                <h4 class="fw-bold mb-0 text-primary">{{ stats.active_loans }}</h4>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left Column: Inventory Controls -->
+    <div class="col-lg-4">
+        <div class="card card-modern p-4 bg-white mb-4">
+            <h5 class="fw-bold mb-3"><i class="bi bi-plus-circle-fill text-primary me-2"></i>Add Lab Inventory</h5>
+            <form method="POST" action="{{ url_for('add_resource') }}">
+                <div class="mb-2">
+                    <input type="text" name="name" class="form-control" placeholder="Item Name (e.g., ESP32 Kit)" required>
+                </div>
+                <div class="mb-2">
+                    <input type="text" name="category" class="form-control" placeholder="Category (e.g., IoT Hardware)" required>
+                </div>
+                <div class="mb-3">
+                    <input type="number" name="total_qty" class="form-control" placeholder="Quantity" min="1" required>
+                </div>
+                <button type="submit" class="btn btn-grad w-100">Add to Lab</button>
+            </form>
+        </div>
+
+                <div class="card card-modern p-4 bg-white">
+            <h5 class="fw-bold mb-3"><i class="bi bi-sliders text-primary me-2"></i>Manage &amp; Edit Stock</h5>
+            <div class="list-group list-group-flush">
+                {% for r in resources %}
+                <div class="list-group-item px-0 py-3">
+                    <form method="POST" action="{{ url_for('edit_resource', resource_id=r.id) }}">
+                        <div class="mb-2">
+                            <input type="text" name="name" value="{{ r.name }}" class="form-control form-control-sm fw-semibold" required>
+                        </div>
+                        <div class="d-flex gap-2 mb-2">
+                            <input type="text" name="category" value="{{ r.category }}" class="form-control form-control-sm" placeholder="Category" required>
+                            <div style="width: 95px;">
+                                <input type="number" name="available_qty" value="{{ r.available_qty }}" min="0" class="form-control form-control-sm" title="Available Qty" required>
+                            </div>
+                            <div style="width: 95px;">
+                                <input type="number" name="total_qty" value="{{ r.total_qty }}" min="0" class="form-control form-control-sm" title="Total Qty" required>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">Avail / Total: <strong>{{ r.available_qty }}/{{ r.total_qty }}</strong></small>
+                            <div class="d-flex gap-1">
+                                <button type="submit" class="btn btn-primary btn-sm rounded-3 px-3">Save</button>
+                                <button type="submit" formaction="{{ url_for('delete_resource', resource_id=r.id) }}" class="btn btn-outline-danger btn-sm rounded-3" onclick="return confirm('Delete this item and its booking history?');">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+
+    <!-- Right Column: Requests & CSV Exports -->
+    <div class="col-lg-8">
+        <div class="card card-modern p-4 bg-white">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <h5 class="fw-bold mb-0"><i class="bi bi-inboxes-fill text-primary me-2"></i>Reservation Requests</h5>
+                <div class="btn-group btn-group-sm">
+                    <a href="{{ url_for('export_csv', status='All') }}" class="btn btn-outline-success"><i class="bi bi-file-earmark-spreadsheet me-1"></i>All CSV</a>
+                    <a href="{{ url_for('export_csv', status='Approved') }}" class="btn btn-outline-primary">Active CSV</a>
+                    <a href="{{ url_for('export_inventory_csv') }}" class="btn btn-outline-dark">Stock CSV</a>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr class="small text-uppercase text-muted">
+                            <th>Student</th>
+                            <th>Resource & Slot</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in bookings %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">{{ b.student.name }}</div>
+                                <small class="text-muted">{{ b.purpose }}</small>
+                            </td>
+                            <td>
+                                <div class="fw-medium">{{ b.resource.name }}</div>
+                                <small class="text-muted">{{ b.date }} · {{ b.time_slot }}</small>
+                            </td>
+                            <td>
+                                {% if b.status == 'Approved' %}
+                                    <span class="badge bg-success bg-opacity-10 text-success pill-badge">Approved</span>
+                                {% elif b.status == 'Pending' %}
+                                    <span class="badge bg-warning bg-opacity-15 text-dark pill-badge">Pending</span>
+                                {% elif b.status == 'Rejected' %}
+                                    <span class="badge bg-danger bg-opacity-10 text-danger pill-badge">Rejected</span>
+                                {% else %}
+                                    <span class="badge bg-secondary bg-opacity-10 text-secondary pill-badge">Returned</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                {% if b.status == 'Pending' %}
+                                    <a href="{{ url_for('update_booking', booking_id=b.id, decision='Approved') }}" class="btn btn-success btn-sm rounded-pill px-3">Approve</a>
+                                    <a href="{{ url_for('update_booking', booking_id=b.id, decision='Rejected') }}" class="btn btn-outline-danger btn-sm rounded-pill px-3">Reject</a>
+                                {% elif b.status == 'Approved' %}
+                                    <a href="{{ url_for('update_booking', booking_id=b.id, decision='Returned') }}" class="btn btn-warning btn-sm rounded-pill px-3">Return</a>
+                                {% else %}
+                                    <span class="text-muted small"><i class="bi bi-lock-fill"></i> Closed</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

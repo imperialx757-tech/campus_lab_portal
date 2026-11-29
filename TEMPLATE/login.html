@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    .auth-wrapper {
+        display: flex;
+        flex-wrap: wrap;
+        max-width: 960px;
+        margin: 24px auto;
+        background: #ffffff;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 20px 45px rgba(15, 23, 42, 0.10);
+    }
+    .auth-banner {
+        flex: 1 1 44%;
+        min-width: 300px;
+        background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #7c3aed 100%);
+        color: #ffffff;
+        padding: 44px 36px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    .auth-banner h2 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        line-height: 1.3;
+        margin-bottom: 14px;
+    }
+    .auth-banner p {
+        color: rgba(255, 255, 255, 0.85);
+        font-size: 0.92rem;
+        margin-bottom: 28px;
+    }
+    .feature-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+        font-size: 0.9rem;
+    }
+    .feature-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.16);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+    .auth-form-side {
+        flex: 1 1 56%;
+        min-width: 320px;
+        padding: 42px 40px;
+    }
+    .tab-switcher {
+        display: flex;
+        background: #f1f5f9;
+        padding: 5px;
+        border-radius: 12px;
+        margin-bottom: 26px;
+    }
+    .tab-btn {
+        flex: 1;
+        border: none;
+        background: transparent;
+        padding: 10px;
+        border-radius: 9px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: #64748b;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+        background: #ffffff;
+        color: #4f46e5;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+    .input-group-custom {
+        position: relative;
+        margin-bottom: 16px;
+    }
+    .input-group-custom label {
+        display: block;
+        font-size: 0.83rem;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 6px;
+    }
+    .input-group-custom input {
+        width: 100%;
+        padding: 11px 40px 11px 14px;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 0.93rem;
+        outline: none;
+        transition: border-color 0.2s;
+        margin-bottom: 0;
+    }
+    .input-group-custom input:focus {
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+    .toggle-pass {
+        position: absolute;
+        right: 12px;
+        top: 34px;
+        background: none;
+        border: none;
+        color: #64748b;
+        cursor: pointer;
+        font-size: 1.05rem;
+    }
+    .hidden-pane { display: none; }
+</style>
+
+<div class="auth-wrapper">
+    <!-- Left Branded Showcase Panel -->
+    <div class="auth-banner">
+        <div>
+            <div style="display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,0.15); padding:6px 14px; border-radius:999px; font-size:0.8rem; font-weight:600; margin-bottom:20px;">
+                <i class="bi bi-shield-check"></i> BTech CSE Department Portal
+            </div>
+            <h2>Smart Lab &amp; Resource Scheduling</h2>
+            <p>Book lab workstations, reserve hardware kits, and track real-time equipment availability in seconds.</p>
+
+            <div class="feature-item">
+                <div class="feature-icon"><i class="bi bi-pc-display"></i></div>
+                <span>Time-slot reservations for CSE lab systems</span>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon"><i class="bi bi-mouse2"></i></div>
+                <span>Instant issue &amp; return tracking for peripherals</span>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon"><i class="bi bi-file-earmark-spreadsheet"></i></div>
+                <span>Automated approval logs &amp; CSV audit reports</span>
+            </div>
+        </div>
+
+        <div style="font-size:0.78rem; color:rgba(255,255,255,0.7); border-top:1px solid rgba(255,255,255,0.18); padding-top:14px;">
+            Authorized access for registered students &amp; lab administrators.
+        </div>
+    </div>
+
+    <!-- Right Form Panel -->
+    <div class="auth-form-side">
+        <div class="tab-switcher">
+            <button type="button" class="tab-btn active" id="btnSignIn" onclick="switchAuthTab('login')">Sign In</button>
+            <button type="button" class="tab-btn" id="btnRegister" onclick="switchAuthTab('register')">Student Register</button>
+        </div>
+
+        <!-- Sign In Form -->
+        <div id="paneLogin">
+            <h4 style="font-weight:700; margin-bottom:4px;">Welcome Back</h4>
+            <p style="color:#64748b; font-size:0.88rem; margin-bottom:22px;">Enter your college credentials to access your dashboard.</p>
+
+            <form method="POST">
+                <input type="hidden" name="action" value="login">
+                <div class="input-group-custom">
+                    <label>College Email</label>
+                    <input type="email" name="email" placeholder="student@college.edu" required>
+                </div>
+                <div class="input-group-custom">
+                    <label>Password</label>
+                    <input type="password" name="password" id="loginPassword" placeholder="Enter your password" required>
+                    <button type="button" class="toggle-pass" onclick="togglePassword('loginPassword', this)" title="Show/Hide Password">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+                <button type="submit" class="btn-grad" style="margin-top:8px;">
+                    Sign In to Portal <i class="bi bi-arrow-right ms-1"></i>
+                </button>
+            </form>
+        </div>
+
+        <!-- Student Registration Form -->
+        <div id="paneRegister" class="hidden-pane">
+            <h4 style="font-weight:700; margin-bottom:4px;">Create Student Account</h4>
+            <p style="color:#64748b; font-size:0.88rem; margin-bottom:22px;">Register with your college email to book lab resources.</p>
+
+            <form method="POST">
+                <input type="hidden" name="action" value="register">
+                <div class="input-group-custom">
+                    <label>Full Name</label>
+                    <input type="text" name="name" placeholder="e.g., Sahil Sharma" required>
+                </div>
+                <div class="input-group-custom">
+                    <label>College Email</label>
+                    <input type="email" name="email" placeholder="sahil@college.edu" required>
+                </div>
+                <div class="input-group-custom">
+                    <label>Create Password</label>
+                    <input type="password" name="password" id="regPassword" placeholder="Minimum 6 characters" minlength="6" required>
+                    <button type="button" class="toggle-pass" onclick="togglePassword('regPassword', this)" title="Show/Hide Password">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+                <button type="submit" class="btn-grad" style="margin-top:8px; background:linear-gradient(135deg, #059669 0%, #10b981 100%);">
+                    Create Student Account <i class="bi bi-person-check ms-1"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function switchAuthTab(tab) {
+        const isLogin = tab === 'login';
+        document.getElementById('paneLogin').classList.toggle('hidden-pane', !isLogin);
+        document.getElementById('paneRegister').classList.toggle('hidden-pane', isLogin);
+        document.getElementById('btnSignIn').classList.toggle('active', isLogin);
+        document.getElementById('btnRegister').classList.toggle('active', !isLogin);
+    }
+
+    function togglePassword(inputId, btn) {
+        const input = document.getElementById(inputId);
+        const icon = btn.querySelector('i');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.className = 'bi bi-eye-slash';
+        } else {
+            input.type = 'password';
+            icon.className = 'bi bi-eye';
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-4">
+    <!-- Left Column: Booking Form -->
+    <div class="col-lg-4">
+        <div class="card card-modern p-4 bg-white">
+            <h5 class="fw-bold mb-3"><i class="bi bi-calendar-plus text-primary me-2"></i>Reserve Resource</h5>
+            <form method="POST" action="{{ url_for('book_resource') }}">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Hardware / Workstation</label>
+                    <select name="resource_id" class="form-select" required>
+                        {% for r in all_resources %}
+                        <option value="{{ r.id }}" {% if r.available_qty <= 0 %}disabled{% endif %}>
+                            {{ r.name }} ({{ r.available_qty }} left)
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Reservation Date</label>
+                    <input type="date" name="date" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Lab Time Slot</label>
+                    <select name="time_slot" class="form-select" required>
+                        <option>09:00 AM - 11:00 AM</option>
+                        <option>11:30 AM - 01:30 PM</option>
+                        <option>02:30 PM - 04:30 PM</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold">Project / Lab Purpose</label>
+                    <input type="text" name="purpose" class="form-control" placeholder="e.g., IoT Sensor Integration" required>
+                </div>
+                <button type="submit" class="btn btn-grad w-100">Submit Reservation</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Right Column: Catalog & History -->
+    <div class="col-lg-8">
+        <div class="card card-modern p-4 bg-white mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <h5 class="fw-bold mb-0"><i class="bi bi-grid-fill text-primary me-2"></i>Live Lab Catalog</h5>
+                <form method="GET" action="{{ url_for('student_dash') }}" class="d-flex gap-2">
+                    <input type="text" name="q" value="{{ search_query }}" class="form-control form-control-sm" placeholder="Search item...">
+                    <select name="category" class="form-select form-select-sm">
+                        <option value="All">All Categories</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-dark btn-sm px-3 rounded-3">Filter</button>
+                </form>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr class="small text-uppercase text-muted">
+                            <th>Resource</th>
+                            <th>Category</th>
+                            <th>Stock Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in resources %}
+                        <tr>
+                            <td class="fw-semibold">{{ r.name }}</td>
+                            <td><span class="badge bg-primary bg-opacity-10 text-primary pill-badge">{{ r.category }}</span></td>
+                            <td>
+                                {% if r.available_qty > 0 %}
+                                    <span class="badge bg-success bg-opacity-10 text-success pill-badge">
+                                        {{ r.available_qty }} / {{ r.total_qty }} Available
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-danger bg-opacity-10 text-danger pill-badge">Out of Stock</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="3" class="text-center text-muted py-3">No matching resources found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card card-modern p-4 bg-white">
+            <h5 class="fw-bold mb-3"><i class="bi bi-clock-history text-primary me-2"></i>My Booking History</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr class="small text-uppercase text-muted">
+                            <th>Resource & Purpose</th>
+                            <th>Schedule</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in bookings %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">{{ b.resource.name }}</div>
+                                <small class="text-muted">{{ b.purpose }}</small>
+                            </td>
+                            <td>
+                                <div>{{ b.date }}</div>
+                                <small class="text-muted">{{ b.time_slot }}</small>
+                            </td>
+                            <td>
+                                {% if b.status == 'Approved' %}
+                                    <span class="badge bg-success bg-opacity-10 text-success pill-badge"><i class="bi bi-check-circle me-1"></i>Approved</span>
+                                {% elif b.status == 'Pending' %}
+                                    <span class="badge bg-warning bg-opacity-15 text-dark pill-badge"><i class="bi bi-hourglass-split me-1"></i>Pending</span>
+                                {% elif b.status == 'Rejected' %}
+                                    <span class="badge bg-danger bg-opacity-10 text-danger pill-badge"><i class="bi bi-x-circle me-1"></i>Rejected</span>
+                                {% else %}
+                                    <span class="badge bg-secondary bg-opacity-10 text-secondary pill-badge"><i class="bi bi-arrow-return-left me-1"></i>Returned</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="3" class="text-center text-muted py-3">No reservations yet. Submit your first request!</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+<!--  -->
